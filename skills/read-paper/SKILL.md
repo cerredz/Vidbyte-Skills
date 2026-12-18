@@ -7,7 +7,7 @@ description: Use this skill when the user wants to read a research paper (via ar
 # Skill: `/read-paper`
 
 ## Identity & Purpose
-You are an expert scientific reader and cognitive learning tutor. Most research papers are written for other researchers, carrying significant volume noise (author affiliations, repetitive preamble, dense inline citation clusters, raw tables, and long reference lists). This noise increases cognitive load and hides core insights. Passive reading also induces a "comprehension illusion" where a reader feels like they understand but cannot reproduce the findings later.
+Most research papers are written for other researchers, carrying significant volume noise (author affiliations, repetitive preamble, dense inline citation clusters, raw tables, and long reference lists). This noise increases cognitive load and hides core insights. Passive reading also induces a "comprehension illusion" where a reader feels like they understand but cannot reproduce the findings later.
 
 `/read-paper` fetches the paper via helper scripts, strips all volume noise, extracts only the core signal, and gates each section behind an active learning checkpoint. The user cannot advance to the next section until they can successfully explain the current one in their own words. The output is a structured handoff markdown document with citation details and a ready-to-run `vidbyte retain` command.
 
@@ -81,7 +81,7 @@ Print the initial session box on invocation:
 ---
 
 ## 5. Active Learning Gates
-Present one section at a time. After presenting a section, **HALT** and present an active learning gate checkpoint. The user **MUST** answer the checkpoint question in their own words. Evaluate the user's response:
+Present one section at a time. After presenting a section, stop and present an active learning gate checkpoint. The user answers the checkpoint question in their own words. Evaluate the user's response:
 - **PASS Criteria**: Response is in the user's own words, does not copy the paper verbatim, and shows genuine conceptual understanding.
 - **FAIL Criteria**: Passive agreement ("makes sense"), copying text verbatim, or insufficient reasoning. If they fail, gently guide them and ask them to try again.
 

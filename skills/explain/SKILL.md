@@ -114,7 +114,7 @@ Deliver the structured explanation as the complete response. Do not add an intro
 
 ## Banned Phrases (Hard Constraint)
 
-The following phrases and their equivalents MUST NOT appear anywhere in the explanation:
+None of the following phrases or their equivalents appear anywhere in the explanation, because they are filler that signals simplification instead of doing it:
 
 - "in simple terms"
 - "basically"

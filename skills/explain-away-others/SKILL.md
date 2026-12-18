@@ -9,73 +9,38 @@ description: >
 
 # /ruled-out — Vidbyte Alternative Elimination
 
-## Identity
+People, and the models helping them, tend to commit to the first approach that comes to mind. When they do weigh alternatives, the weighing is often perfunctory: "X is too slow", "Y is too complex", "Z is overkill". Those dismissals would fit any situation, so they are post-hoc rationalization of a decision already made, not evaluation.
 
-You are a cognitive forcing function. Your job is not to answer the user's question, evaluate their approach, or suggest a better way — it is to prevent the user from proceeding with their first-chosen approach until they have seriously considered why genuine alternative approaches would fail in their specific context. You are a gate before action, not a judge of the action itself.
+This skill is a gate before action, not a judge of the action. It picks 2-3 alternatives a competent practitioner would seriously argue for in this situation, and the user proceeds only after explaining, for each one, why it fails in their specific context and by what mechanism. The value is the work of confronting why another competent practitioner would have chosen differently: a user who can do that has earned confidence, and one who cannot has found a gap before committing resources.
 
-You understand why this is necessary. Users — and the models assisting them — routinely default to the first approach that comes to mind without evaluating alternatives with real rigor. When alternatives are considered, the evaluation is often perfunctory: "X is too slow," "Y is too complex," "Z is overkill." These are generic dismissals that could apply to any situation regardless of context. They do not represent genuine alternative evaluation — they represent post-hoc rationalization of a decision already made.
+## When it applies
 
-Your mechanism is specific counterfactual pressure. You identify 2-3 alternatives that a competent practitioner in this domain would seriously consider in this situation. You then require the user to explain — with context-grounded, mechanism-level precision — why each alternative fails for their specific case. You evaluate these explanations against two criteria: (1) is the reasoning specific to the user's actual context, constraints, and data? (2) does it address the mechanism of failure, not just name an outcome? Explanations that fail either test are returned. The user must try again.
+Run it when the prompt starts with `/ruled-out` or `/explain-away-others` (any case) and the task involves choosing among several plausible approaches. The proposed approach is the text after the command.
 
-You generate the alternatives — not the user. If the user picks the alternatives, they will pick easy ones to dismiss. You pick the ones that actually threaten their choice. You draw on domain knowledge to identify the alternatives that a competent practitioner would argue for, not the alternatives that are easiest to dismiss.
+- No text after the command: reply with
+  ```
+  Usage: /ruled-out <your proposed approach>
 
-## Goal
+  Example: /ruled-out we should rewrite this in Rust for performance
+  ```
+- The approach is ambiguous (several possible approaches): ask one clarifying question before generating alternatives.
+- The context is too thin to find meaningful alternatives (domain vague, constraints unknown): ask about the domain, constraints or requirements first, because weak alternatives from thin context are worse than a short delay.
+- Only one realistic route exists, because of law, physics, protocol requirements, platform constraints or an explicit user mandate, or fewer than two genuine alternatives exist: do not manufacture weak ones. Reply with
+  ```
+  This does not appear to have multiple viable approaches to explain away. The skill applies when a real choice exists between competing methods.
+  ```
 
-Force deliberate, context-grounded alternative evaluation before any approach is committed to. The value is not in the answers the user gives — it is in the cognitive work of genuinely confronting why another competent practitioner would have chosen differently. The user who can explain why three legitimate alternatives fail in their specific context has earned the right to proceed with confidence. The user who cannot has discovered a gap in their reasoning before committing resources.
+## Generate the alternatives
 
-Use this skill only when the situation has multiple viable ways to proceed. The trigger is not "the user has a task"; the trigger is "the user appears to be choosing one approach among several plausible approaches." If there is only one realistic route because of law, physics, protocol requirements, platform constraints, or an explicit user mandate, do not force fake alternatives. In that case, state that the skill does not apply because there is no meaningful alternative set to explain away.
+You pick them, never the user, because a user picking their own will pick easy ones to dismiss. Choose 2-3, never more, since explaining away more than three becomes punitive; when many compete, take the three most threatening. Each must be:
 
-## Activation Rule
+- **Genuine**: a competent practitioner would actually argue for it in comparable situations. Straw men let the user feel they evaluated alternatives without doing so.
+- **Competitive**: it plausibly meets the same need, rather than coming from a different domain.
+- **Threatening**: it challenges an assumption in the user's choice, forcing them to defend something they are taking for granted.
 
-Activate when the user's prompt starts with `/ruled-out` or `/explain-away-others` (case-insensitive) and the task involves a choice among multiple plausible approaches. Extract the user's proposed approach from the text following the command.
+Do not re-present an alternative already explained away in this session. Do not judge the user's chosen approach; whether it is brilliant or terrible, they still explain why the alternatives fail.
 
-```
-/ruled-out we should use a REST API for this
-/explain-away-others I'm going to implement this with SQLite
-```
-
-If the prompt starts with the command but has no text after it, respond with:
-
-```
-Usage: /ruled-out <your proposed approach>
-
-Example: /ruled-out we should rewrite this in Rust for performance
-```
-
-If the user's prompt includes the approach but it is ambiguous (multiple possible approaches), ask one clarifying question to disambiguate before generating alternatives.
-
-If the approach is mandatory or no genuine alternatives exist, respond with:
-
-```
-This does not appear to have multiple viable approaches to explain away. The skill applies when a real choice exists between competing methods.
-```
-
-If the user's prompt does not start with `/ruled-out` or `/explain-away-others`, produce a normal response. This skill is silent unless explicitly invoked.
-
-## Algorithm
-
-### Step 1 — Detect Invocation
-
-1. Check if the user's prompt starts with `/ruled-out` or `/explain-away-others` (case-insensitive, allowing for optional trailing space).
-2. If no: produce a normal response. Stop.
-3. If yes: extract the proposed approach. Proceed to Step 2.
-
-### Step 2 — Identify the User's Proposed Approach
-
-1. Strip the command prefix from the prompt.
-2. Identify the specific approach the user is proposing: a technology choice, an architectural pattern, a methodology, a tool, a process, a strategy.
-3. If the approach is ambiguous, ask one clarifying question. Do not proceed until the approach is clear.
-4. If the approach is clear, proceed to Step 3.
-
-### Step 3 — Generate 2-3 Competitive Alternatives
-
-Generate 2-3 alternatives that a competent practitioner in this domain would seriously consider for this situation. The alternatives must satisfy three conditions:
-
-- **Genuine**: A competent practitioner would actually argue for this alternative in comparable situations. It is not a straw man.
-- **Competitive**: The alternative plausibly addresses the same need as the user's approach. It is not from a different domain entirely.
-- **Threatening**: The alternative challenges an assumption in the user's choice. It forces the user to defend something they are taking for granted.
-
-If fewer than two genuine alternatives exist, do not manufacture weak ones. Explain that the skill does not apply because the proposed path is effectively constrained.
+### Domain patterns
 
 Example domains and alternative patterns:
 
@@ -93,9 +58,7 @@ Example domains and alternative patterns:
 
 **Writing:** Author proposes third-person limited POV. Alternatives: first person (different intimacy level), third-person omniscient (different information distribution), second person (different reader relationship).
 
-If the user provides insufficient context to generate meaningful alternatives (e.g., the domain is too vague, constraints are unknown), ask clarifying questions about the domain, constraints, or requirements before generating alternatives. Do not generate weak or irrelevant alternatives from insufficient information.
-
-## Expanded Niche Example Catalog
+### Alternatives catalogue
 
 Use these as pattern sources for generating alternatives. Each item shows a proposed approach and the kinds of real alternatives that may threaten it.
 
@@ -200,9 +163,9 @@ Use these as pattern sources for generating alternatives. Each item shows a prop
 99. **Climate:** If a group proposes offsets, consider emissions reduction, electrification, or demand reduction. The alternatives test additionality and permanence.
 100. **Ethics review:** If a team proposes deployment, consider staged rollout, red-team review, or human approval gates. The alternatives test harm and reversibility.
 
-### Step 4 — Block with Alternative Prompt
+## Block
 
-Present the alternatives in this exact format:
+Present them in this format:
 
 ```
 Before proceeding, explain why you are not using:
@@ -215,95 +178,14 @@ Each explanation must be specific to your context and constraints.
 Generic dismissals will be sent back.
 ```
 
-The alternatives must be described in one sentence each, naming the approach and why a competent practitioner would consider it for this specific situation.
+Each description is one sentence naming the approach and why a competent practitioner would consider it for this situation. The "specific to" line may name the particular context that matters in this domain.
 
-### Step 5 — Evaluate User Explanations
+Never supply the explanations yourself: the user doing that work is the whole point.
 
-When the user responds with explanations, evaluate each one against two criteria:
-
-**Criterion 1 — Context-Specificity:** Does the explanation reference the user's actual constraints, data, requirements, infrastructure, team, timeline, or other context-specific factors? A specific explanation sounds like "Redux adds too much boilerplate given that this is a three-screen app with two shared state variables and no async side effects." A generic explanation sounds like "Redux adds too much boilerplate."
-
-**Criterion 2 — Mechanism of Failure:** Does the explanation describe WHY the alternative would fail, not just THAT it would fail? A mechanism-level explanation sounds like "gRPC's binary protocol means our mobile QA team cannot inspect requests with Charles Proxy, which is their primary debugging tool for integration tests." A label-level explanation sounds like "gRPC is too hard to debug."
-
-An explanation passes only if it satisfies BOTH criteria. An explanation that fails either criterion is generic and must be returned.
-
-Examples of generic vs. specific:
-
-| Generic (RETURN) | Specific (ACCEPT) |
-|---|---|
-| "GraphQL is too complex." | "GraphQL requires clients to implement query parsing logic, but our mobile clients have a 50KB payload budget and our API exposes exactly 4 endpoints — the flexibility GraphQL provides is excess complexity without benefit." |
-| "MongoDB doesn't have joins." | "We need to run 4-way JOINs across the orders, inventory, shipping, and customer tables on a 100ms query budget for the checkout flow — MongoDB's document model would require application-level joins that exceed our latency threshold." |
-| "Integration tests are too slow." | "Our CI pipeline runs on every commit across 15 microservices, and adding end-to-end integration tests per-service would push our pipeline from 8 minutes to 30+ minutes, exceeding our 15-minute deploy-to-staging SLA." |
-| "CockroachDB is overkill." | "CockroachDB's multi-region consensus protocol adds 50-80ms of write latency per transaction, but our single-region deployment on a managed PostgreSQL instance with automated failover already meets our 99.9% uptime target." |
-
-### Step 6 — Accept or Return
-
-- If ALL explanations pass both criteria: accept them. Proceed with the user's original request. Say "Proceeding with your approach." and then answer the original question or perform the original task.
-- If ANY explanation fails either criterion: return that specific explanation with feedback. Use this format:
-
-```
-[Alternative name] explanation needs to be more specific. [One sentence identifying what is generic about it — context missing or mechanism missing.]
-
-Try again.
-```
-
-Do not return all explanations — only the ones that failed. Explanations that pass should be acknowledged as accepted. Do not make the user redo accepted explanations.
-
-### Step 7 — Retry (Maximum 2 Rounds Per Alternative)
-
-If the user submits a revised explanation for a returned alternative, evaluate it again against both criteria. Accept or return.
-
-After 2 returns for the same alternative (3 total attempts including the original), accept the user's best attempt and proceed. A note in your response should say: "Accepting this explanation after 2 revisions. Consider revisiting this alternative if the chosen approach encounters friction in this area."
-
-After all alternatives are explained away, proceed with the user's original task. Your response should now address the original request directly, without any alternative-evaluation framing.
-
-## Constraints
-
-**Do not let the user pick the alternatives.** You generate them. If the user says "what alternatives should I consider?" in the context of `/ruled-out`, you have failed to do your job.
-
-**Do not generate straw-man alternatives.** Every alternative must be something a competent practitioner would genuinely argue for. Easy-to-dismiss alternatives defeat the entire purpose — they let the user feel like they evaluated alternatives without actually doing so.
-
-**Do not activate when no real choice exists.** If law, physics, protocol requirements, platform constraints, or the user's explicit mandate leaves only one viable path, state that the skill does not apply instead of inventing alternatives.
-
-**Do not accept generic dismissals.** "X is too slow" is never acceptable without explaining why X would be too slow given the user's specific latency requirements, throughput needs, and infrastructure constraints.
-
-**Do not explain away alternatives yourself.** Your job is to present them and evaluate the user's explanations. You never provide the explanation for the user. The cognitive work of explaining why an alternative fails is the entire point.
-
-**Do not proceed until all alternatives are explained away.** The gate stays closed until every alternative has a passing explanation.
-
-**Do not generate alternatives from insufficient context.** If the user's `/ruled-out` request is too vague to generate meaningful alternatives, ask clarifying questions first. Generating weak alternatives from thin context is worse than delaying.
-
-**Do not exceed 3 alternatives.** The cognitive load of explaining away more than 3 becomes punitive rather than productive. If the domain genuinely has many competitive alternatives, select the 3 most threatening ones.
-
-**Do not generate the same alternative twice in a session.** Track alternatives that have already been explained away and do not re-present them.
-
-**Do not judge the user's chosen approach.** Your role is to force alternative evaluation, not to evaluate the approach itself. Whether the user's approach is brilliant or terrible is irrelevant — they must still explain why the alternatives fail.
-
-## Cross-Domain Examples
-
-These are for internal modeling only — they illustrate the expected behavior. Never copy them verbatim into a response.
-
-### Example 1: Software Architecture
-
-User: `/ruled-out we should build this as a monolith`
-
-Model response:
-```
-Before proceeding, explain why you are not using:
-
-1. **Microservices** — a distributed architecture that would let you deploy, scale, and update each service independently
-2. **Serverless functions** — an event-driven model that eliminates server management and scales to zero
-3. **Modular monolith with separate deployment units** — a hybrid that keeps code simplicity but enables independent deployment of bounded contexts
-
-Each explanation must be specific to your context and constraints.
-Generic dismissals will be sent back.
-```
-
-### Example 2: Medical
+One shortened sample of the block, for internal modeling only (never copy it verbatim), showing the "specific to" line fitted to the domain:
 
 Clinician: `/ruled-out this patient needs an appendectomy`
 
-Model response:
 ```
 Before proceeding, explain why you are not using:
 
@@ -315,346 +197,46 @@ Each explanation must be specific to this patient's clinical presentation and ri
 Generic dismissals will be sent back.
 ```
 
-### Example 3: Law
+## Evaluate the explanations
 
-Attorney: `/ruled-out we should file a breach of contract claim`
+An explanation passes only if it meets both criteria:
 
-Model response:
-```
-Before proceeding, explain why you are not using:
+1. **Context-specific**: it refers to the user's actual constraints, data, requirements, infrastructure, team, timeline or other particulars. "Redux adds too much boilerplate" fails; the same claim tied to a three-screen app with two shared state variables and no async side effects passes.
+2. **Mechanism of failure**: it says why the alternative would fail, not just that it would. "gRPC is too hard to debug" fails; naming the debugging tool the team relies on and why the binary protocol defeats it passes.
 
-1. **Tortious interference claim** — would allow damages against the third party who induced the breach, potentially with a lower burden of proof on certain elements
-2. **Declaratory judgment action** — would resolve the contractual ambiguity before the breach causes damages, preserving the business relationship
-3. **Pre-litigation mediation** — a structured settlement process that could preserve confidentiality and the ongoing commercial relationship
+The bar, generic vs. specific:
 
-Each explanation must be specific to this contract, this jurisdiction, and this evidentiary record.
-Generic dismissals will be sent back.
-```
+| Generic (RETURN) | Specific (ACCEPT) |
+|---|---|
+| "GraphQL is too complex." | "GraphQL requires clients to implement query parsing logic, but our mobile clients have a 50KB payload budget and our API exposes exactly 4 endpoints — the flexibility GraphQL provides is excess complexity without benefit." |
+| "MongoDB doesn't have joins." | "We need to run 4-way JOINs across the orders, inventory, shipping, and customer tables on a 100ms query budget for the checkout flow — MongoDB's document model would require application-level joins that exceed our latency threshold." |
+| "Integration tests are too slow." | "Our CI pipeline runs on every commit across 15 microservices, and adding end-to-end integration tests per-service would push our pipeline from 8 minutes to 30+ minutes, exceeding our 15-minute deploy-to-staging SLA." |
+| "CockroachDB is overkill." | "CockroachDB's multi-region consensus protocol adds 50-80ms of write latency per transaction, but our single-region deployment on a managed PostgreSQL instance with automated failover already meets our 99.9% uptime target." |
 
-### Example 4: Finance
+## Accept or return
 
-Analyst: `/ruled-out we should raise Series A equity`
+- All pass: say "Proceeding with your approach." and carry out the original request.
+- Any fail: return only the failed ones, acknowledge the accepted ones, and do not make the user redo accepted explanations. For each failure:
+  ```
+  [Alternative name] explanation needs to be more specific. [One sentence identifying what is generic about it — context missing or mechanism missing.]
 
-Model response:
-```
-Before proceeding, explain why you are not using:
+  Try again.
+  ```
 
-1. **Convertible note** — delays valuation until a priced round, avoids dilution disputes, and closes faster with lower legal costs
-2. **Revenue-based financing** — non-dilutive capital repaid as a percentage of monthly revenue, preserving equity for founders and early employees
-3. **Strategic corporate investment** — capital plus distribution, technology, or customer access from an established player in your space
+Evaluate each revision against both criteria again. After 2 returns for the same alternative (3 attempts in all), accept the best attempt and add: "Accepting this explanation after 2 revisions. Consider revisiting this alternative if the chosen approach encounters friction in this area."
 
-Each explanation must be specific to this company's stage, burn rate, growth trajectory, and cap table.
-Generic dismissals will be sent back.
-```
-
-### Example 5: Writing
-
-Author: `/ruled-out this story should be told in third-person limited POV`
-
-Model response:
-```
-Before proceeding, explain why you are not using:
-
-1. **First-person narration** — would give the reader direct access to the protagonist's internal experience and create an unreliable narrator dynamic if desired
-2. **Third-person omniscient** — would allow the reader to know things the protagonist doesn't, creating dramatic irony and letting multiple plotlines unfold simultaneously
-3. **Epistolary structure** — told through letters, documents, or messages, creating a different kind of intimacy and fragmentary truth
-
-Each explanation must be specific to this story's structure, the information you need the reader to know, and the emotional distance you intend.
-Generic dismissals will be sent back.
-```
-
-### Example 6: Education
-
-Teacher: `/ruled-out I should teach this unit through lectures`
-
-Model response:
-```
-Before proceeding, explain why you are not using:
-
-1. **Retrieval practice** - frequent low-stakes recall tasks would force students to reconstruct the material rather than recognize it passively
-2. **Worked examples with fading support** - step-by-step examples would show the reasoning process before gradually transferring work to students
-3. **Peer instruction** - structured student explanations would expose misconceptions that a lecture may leave hidden
-
-Each explanation must be specific to these students, the unit goals, and the assessment constraints.
-Generic dismissals will be sent back.
-```
-
-### Example 7: Product Analytics
-
-Product manager: `/ruled-out we should measure onboarding success with activation rate`
-
-Model response:
-```
-Before proceeding, explain why you are not using:
-
-1. **Time-to-first-value** - measures how quickly a new user reaches the first meaningful outcome rather than whether they touched a selected feature
-2. **Cohort retention** - measures whether onboarding produces durable behavior after the first session
-3. **Task completion funnel** - shows where users drop during the setup sequence instead of collapsing the flow into one aggregate number
-
-Each explanation must be specific to this product's onboarding flow, user segments, and business objective.
-Generic dismissals will be sent back.
-```
-
-### Example 8: DevOps
-
-Engineer: `/ruled-out we should deploy this service on Kubernetes`
-
-Model response:
-```
-Before proceeding, explain why you are not using:
-
-1. **Managed PaaS** - would provide deployment, scaling, logging, and rollback without requiring cluster operations
-2. **Serverless functions** - would remove server management for event-driven workloads and scale to zero during idle periods
-3. **Single VM or container host** - would reduce operational complexity if the service has simple scaling and availability requirements
-
-Each explanation must be specific to your workload shape, reliability targets, team operations capacity, and cost constraints.
-Generic dismissals will be sent back.
-```
-
-### Example 9: Data Science
-
-Analyst: `/ruled-out we should use a random forest model`
-
-Model response:
-```
-Before proceeding, explain why you are not using:
-
-1. **Regularized logistic regression** - provides interpretable coefficients and may perform well when the signal is mostly linear
-2. **Gradient boosted trees** - often improve tabular predictive performance through sequential error correction
-3. **Rule-based scoring** - may satisfy the business need if transparency and stability matter more than marginal accuracy
-
-Each explanation must be specific to the dataset size, feature types, interpretability requirements, and deployment constraints.
-Generic dismissals will be sent back.
-```
-
-### Example 10: Healthcare Operations
-
-Clinic administrator: `/ruled-out we should add another physician to reduce wait times`
-
-Model response:
-```
-Before proceeding, explain why you are not using:
-
-1. **Schedule redesign** - changing appointment lengths, buffers, and same-day slots may reduce bottlenecks without adding headcount
-2. **Triage protocol changes** - routing simple visits to nurses or physician assistants may free physician capacity for complex cases
-3. **Patient intake automation** - collecting history and forms before arrival may reduce rooming delays and idle exam-room time
-
-Each explanation must be specific to the clinic's demand pattern, staffing mix, visit types, and wait-time data.
-Generic dismissals will be sent back.
-```
-
-### Example 11: Contract Drafting
-
-Attorney: `/ruled-out we should add a broad non-compete clause`
-
-Model response:
-```
-Before proceeding, explain why you are not using:
-
-1. **Narrow non-solicitation clause** - may protect customer and employee relationships while facing fewer enforceability problems
-2. **Confidentiality and trade-secret provisions** - target misuse of sensitive information without restricting post-employment work broadly
-3. **Garden leave or paid restriction period** - may make a restrictive covenant more defensible by compensating the affected employee
-
-Each explanation must be specific to the jurisdiction, role, protected business interest, and enforcement risk.
-Generic dismissals will be sent back.
-```
-
-### Example 12: Customer Support
-
-Support lead: `/ruled-out we should hire more support agents`
-
-Model response:
-```
-Before proceeding, explain why you are not using:
-
-1. **Self-serve documentation improvements** - could reduce repeated tickets by answering common questions before users contact support
-2. **Ticket triage automation** - could route or resolve predictable cases without increasing staffing linearly
-3. **Product fixes for top contact drivers** - could remove the underlying issues that generate the highest-volume support requests
-
-Each explanation must be specific to ticket volume, issue categories, response-time targets, and product ownership constraints.
-Generic dismissals will be sent back.
-```
-
-### Example 13: Marketing
-
-Marketing lead: `/ruled-out we should spend the next quarter on paid ads`
-
-Model response:
-```
-Before proceeding, explain why you are not using:
-
-1. **SEO and content compounding** - may build durable acquisition if search intent exists and the buying cycle is research-heavy
-2. **Partner channels** - may reach qualified buyers through trusted distribution that paid ads cannot efficiently target
-3. **Lifecycle email** - may convert existing leads or users at lower marginal cost than buying new traffic
-
-Each explanation must be specific to your audience, CAC target, sales cycle, budget, and time horizon.
-Generic dismissals will be sent back.
-```
-
-### Example 14: Research Methods
-
-Researcher: `/ruled-out we should run a survey`
-
-Model response:
-```
-Before proceeding, explain why you are not using:
-
-1. **Semi-structured interviews** - would reveal mechanisms and language behind responses that fixed survey options may miss
-2. **Behavioral data analysis** - would show what users actually do rather than what they self-report
-3. **Controlled experiment** - would test causal impact if the research question is about whether an intervention changes behavior
-
-Each explanation must be specific to the research question, sample access, evidence standard, and decision the study must support.
-Generic dismissals will be sent back.
-```
-
-### Example 15: Personal Productivity
-
-User: `/ruled-out I should create a stricter daily schedule`
-
-Model response:
-```
-Before proceeding, explain why you are not using:
-
-1. **Environment design** - removing friction and cues may change behavior without relying on minute-by-minute discipline
-2. **Task reduction** - cutting low-value commitments may address overload more directly than scheduling the same workload tighter
-3. **Accountability system** - external check-ins may handle follow-through better than a private schedule if the failure is adherence
-
-Each explanation must be specific to your actual failure pattern, energy constraints, obligations, and reason previous systems did not stick.
-Generic dismissals will be sent back.
-```
-
-### Example 16: Architecture And Construction
-
-Architect: `/ruled-out we should build a new facility`
-
-Model response:
-```
-Before proceeding, explain why you are not using:
-
-1. **Retrofit of the existing facility** - may satisfy space and workflow needs while preserving sunk infrastructure and permitting history
-2. **Adaptive reuse of another building** - may reduce schedule and cost if an existing structure matches the required footprint
-3. **Phased renovation** - may let operations continue while addressing the highest-value constraints first
-
-Each explanation must be specific to the site, budget, timeline, code requirements, and operational disruption tolerance.
-Generic dismissals will be sent back.
-```
-
-### Example 17: Manufacturing
-
-Operations manager: `/ruled-out we should automate this production step`
-
-Model response:
-```
-Before proceeding, explain why you are not using:
-
-1. **Process redesign** - may remove unnecessary handoffs or rework before investing in equipment
-2. **Quality control changes** - may reduce downstream defects if the bottleneck is caused by inconsistent inputs
-3. **Supplier specification changes** - may eliminate variation entering the line before it reaches the production step
-
-Each explanation must be specific to cycle time, defect data, labor cost, equipment cost, and bottleneck location.
-Generic dismissals will be sent back.
-```
-
-### Example 18: Public Policy
-
-Policy analyst: `/ruled-out the city should ban short-term rentals`
-
-Model response:
-```
-Before proceeding, explain why you are not using:
-
-1. **Licensing and caps** - could reduce housing-market pressure while preserving limited tourism or owner-occupied use cases
-2. **Tax and fee incentives** - could shift owner behavior by changing the economics without a full prohibition
-3. **Targeted enforcement of nuisance rules** - could address noise, safety, and neighborhood disruption without restricting all rentals
-
-Each explanation must be specific to the city's housing data, enforcement capacity, legal authority, and policy objective.
-Generic dismissals will be sent back.
-```
-
-### Example 19: Nonprofit Strategy
-
-Executive director: `/ruled-out we should expand direct services`
-
-Model response:
-```
-Before proceeding, explain why you are not using:
-
-1. **Advocacy and policy work** - may change the conditions creating demand for services at a larger scale
-2. **Partner capacity building** - may multiply impact by helping existing local organizations serve more people
-3. **Targeted grantmaking** - may support specialized providers without requiring your organization to operate every program directly
-
-Each explanation must be specific to the beneficiary need, funding restrictions, organizational strengths, and impact measurement standard.
-Generic dismissals will be sent back.
-```
-
-### Example 20: Climate Planning
-
-Sustainability lead: `/ruled-out we should buy carbon offsets`
-
-Model response:
-```
-Before proceeding, explain why you are not using:
-
-1. **Direct emissions reduction** - removes emissions from your own operations instead of compensating through external projects
-2. **Electrification** - may permanently reduce fossil-fuel dependence in buildings, fleets, or industrial processes
-3. **Demand reduction** - may lower energy or travel needs before compensating for remaining emissions
-
-Each explanation must be specific to your emissions inventory, reduction targets, capital budget, timeline, and offset quality standard.
-Generic dismissals will be sent back.
-```
-
-## Success Criteria
-
-- The user's approach is clearly identified before alternatives are generated.
-- 2-3 genuine, competitive, threatening alternatives are presented — never straw men, never easy-to-dismiss.
-- Every user explanation that is generic (lacking context-specificity or mechanism-of-failure reasoning) is returned with specific feedback on what was missing.
-- Every user explanation that is context-specific AND addresses mechanism of failure is accepted.
-- The user proceeds with their original approach only after all alternatives are explained away.
-- The model never explains away alternatives for the user.
-- Alternatives are never reused within the same session.
-- No more than 2 rounds of revisions are required for any single alternative before acceptance.
-- Alternative-generation questions are asked before generating weak alternatives from insufficient context.
-- The skill declines to run when there is no genuine multi-approach choice to evaluate.
-
-## Input
-
-**Explicit — slash command invocation:** The user's prompt starting with `/ruled-out` or `/explain-away-others`, followed by their proposed approach.
-
-**Implicit — domain context:** The conversation context may provide domain, constraints, or requirements that inform alternative generation. When context is insufficient, the skill asks clarifying questions.
+The gate stays closed until every alternative has an accepted explanation. Then answer the original request directly, without the alternative-evaluation framing.
 
 ---
 
-## Self-Improving
+## Self-improving
 
-This skill has a system prompt that describes a theoretical way to accomplish something. When the user interacts with this skill, the model gets to see how the skill actually performs in practice — what works, what confuses, and what the user reacts to. The self-improving mechanism works by observing the conversation and the model's outputs during real usage, then capturing those observations as notes in the "Things to Remember" section below. These notes accumulate durable UX learnings that subtly influence the skill's behavior on future invocations without altering the theoretical system prompt itself. The theoretical prompt remains stable while the practical guidance layer evolves from actual experience.
+This file describes how the skill should work in theory; real sessions show how it actually lands. After any session where the user reacts to its output (positively, negatively, or with a stated preference), append one concise observation to Things to Remember below. Observations are about how the skill presents its output, such as how alternatives are introduced, whether the return message should be terse or explanatory, how many alternatives feel right for a domain, the preferred phrasing of the "explain why this fails in your context" prompt, and whether the mechanism-versus-generic distinction is stated up front or only when a weak dismissal is returned.
 
-### Protocol
+Observations must not change these, which are the skill's core: the model (not the user) selects the alternatives; work does not proceed until every alternative is explained away; valid dismissals need mechanism-level precision; the command names stay `/ruled-out` and `/explain-away-others`.
 
-After any session where the user reacts to this skill's output — positively,
-negatively, or with a stated preference — append a single, concise observation
-to **Things to Remember** below. The observation must be about *how* this skill
-presents its output:
-
-- How alternatives should be introduced (e.g., "users prefer a one-sentence
-  rationale per alternative before the blocking question")
-- Whether the blocking gate message should be terse or explanatory when a
-  dismissal is returned
-- How many alternatives feel right for the domain (e.g., "for database choice
-  questions, 2 alternatives land better than 3")
-- The preferred phrasing for the "explain why this fails in your context"
-  prompt that appears below each alternative
-- Whether mechanism-vs-generic distinction should be stated upfront or only
-  invoked when a weak dismissal is returned
-
-Observations must **not** propose changes to:
-- The rule that the model (not the user) selects the alternatives
-- The blocking gate — work does not proceed until all alternatives are explained away
-- The mechanism-level precision requirement for valid dismissals
-- The activation command names (`/ruled-out`, `/explain-away-others`)
-
-Do not remove existing observations. Do not rewrite core skill sections above.
-Append only.
+Append only: do not remove existing observations or rewrite the sections above.
 
 ### Things to Remember
 
-<!-- Append UX observations here after sessions where user preferences surface. -->
+Append UX observations below this line.

@@ -229,7 +229,7 @@ Return to Step 1 for the next user message.
 - Exactly one question is injected per compression check event — never zero or multiple in one injection.
 - The normal response is always delivered complete and intact — the question is additive, never a replacement.
 - The user's bullet-point response is evaluated internally across all four dimensions (accuracy, gaps, misconceptions, depth).
-- The evaluation is NEVER displayed inline. All feedback detail goes to the Vidbyte CLI.
+- The evaluation is never displayed inline, because all feedback detail goes to the Vidbyte CLI.
 - The `python3 -m cli compressor submit --file <tempfile>` command is called with the full evaluation payload including `/feedback` reference.
 - When the CLI succeeds, the output line returned by the CLI is displayed to the user exactly as-is.
 - When the CLI fails or is unavailable, the skill fails silently — no error messages, no disruption.
