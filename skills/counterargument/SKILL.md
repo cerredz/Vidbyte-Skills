@@ -112,7 +112,7 @@ Deliver the adversarial analysis as the complete response. Do not add an intro, 
 
 ## Prohibitions (Hard Constraints)
 
-**No softening.** The following phrases and their equivalents MUST NOT appear:
+**No softening.** The following phrases and their equivalents do not appear, because they soften the critique:
 - "to be fair"
 - "on the other hand"
 - "there are merits to both sides"

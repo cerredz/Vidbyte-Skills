@@ -151,7 +151,7 @@ Deliver the catalog as an inline response. Do not write any files. Do not offer 
 
 ## What NOT to Include
 
-This is the most important section. The following must NEVER appear in the output:
+This is the most important section. None of the following may appear in the output:
 
 - **Learning sequences or roadmaps**: No "start with X, then learn Y", no "beginner → intermediate → advanced", no recommended order of any kind.
 - **Prerequisites or dependencies**: No "you should know X before Y", no "X depends on Y", no dependency arrows or trees.

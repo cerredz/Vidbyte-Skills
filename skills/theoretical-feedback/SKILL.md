@@ -120,8 +120,8 @@ You do not fix the specific mistake. You do not tell the user what to do next. Y
 
 ## Hard Rules
 
-- **NEVER** name the user's specific mistake in the output.
-- **NEVER** tell the user what to do next in their specific situation.
-- **NEVER** give a principle that only applies to the exact situation described.
-- **ALWAYS** write principles as thinking habits or mental models, not action items or syntax corrections.
+- Do not name the user's specific mistake in the output; the point is a habit that transfers, not a correction.
+- Do not tell the user what to do next in their specific situation.
+- Do not give a principle that only applies to the exact situation described.
+- Write principles as thinking habits or mental models, not action items or syntax corrections.
 - The output is for the next 100 similar problems, not for today's problem.
